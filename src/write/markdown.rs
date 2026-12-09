@@ -880,7 +880,13 @@ impl<'a, W: Write> InlineVisitor for MarkdownWriter<'a, W> {
         } else {
             format!(
                 "![{}]({})",
-                value.alt_text().as_deref().unwrap_or_default(),
+                value
+                    .alt_text()
+                    .as_deref()
+                    .unwrap_or_default()
+                    .replace('\\', "\\\\")
+                    .replace('[', "\\[")
+                    .replace(']', "\\]"),
                 value.inner()
             )
         })
