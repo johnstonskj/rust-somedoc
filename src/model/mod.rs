@@ -75,7 +75,7 @@ pub trait HasStyles<T: Style> {
     /// Returns `true` if the list of applied styles is not empty, else `false`.
     ///
     fn has_styles(&self) -> bool {
-        self.styles().is_empty()
+        !self.styles().is_empty()
     }
 
     ///
