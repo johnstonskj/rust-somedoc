@@ -1,20 +1,20 @@
 /*!
-* Write a document in one of a number of light-weight markdown formats.
-* format.
-*
-* # Example
-*
-* ```rust
-* # use somedoc::model::Document;
-* use somedoc::write::OutputFormat;
-* use somedoc::write::markdown::{writer, MarkdownFlavor};
-*
-* # fn make_some_document() -> Document { Document::default() }
-* let doc = make_some_document();
-*
-* writer(&doc, MarkdownFlavor::GitHub, &mut std::io::stdout()).unwrap();
-* ```
-*/
+ * Write a document in one of a number of light-weight markdown formats.
+ * format.
+ *
+ * # Example
+ *
+ * ```rust
+ * # use somedoc::model::Document;
+ * use somedoc::write::OutputFormat;
+ * use somedoc::write::markdown::{writer, MarkdownFlavor};
+ *
+ * # fn make_some_document() -> Document { Document::default() }
+ * let doc = make_some_document();
+ *
+ * writer(&doc, MarkdownFlavor::GitHub, &mut std::io::stdout()).unwrap();
+ * ```
+ */
 
 use crate::error;
 use crate::model::block::{
