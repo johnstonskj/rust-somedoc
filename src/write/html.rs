@@ -671,8 +671,8 @@ impl<'a, W: Write> TableVisitor for HtmlWriter<'a, W> {
         self.outdent(&mut w)?;
         self.start_line(&mut w)?;
         self.end_tag(&mut w, "thead", true)?;
-        self.start_line(&mut w)?;
-        self.end_tag(&mut w, "tbody", true)
+        self.start_tag(&mut w, "tbody", true)?;
+        self.end_line(&mut w)
     }
 
     fn start_table_row(&self, _: usize) -> crate::error::Result<()> {
@@ -748,7 +748,10 @@ impl<'a, W: Write> InlineVisitor for HtmlWriter<'a, W> {
         self.closed_tag_with(
             &mut self.w.borrow_mut(),
             "img",
-            &[("src", &value.inner())],
+            &match value.alt_text() {
+                None => vec![("src", value.inner().as_str())],
+                Some(alt_text) => vec![("src", value.inner().as_str()), ("alt", alt_text.as_str())],
+            },
             false,
             false,
         )

@@ -274,6 +274,19 @@ impl<'a, W: Write> MarkdownWriter<'a, W> {
         Ok(())
     }
 
+    /// Write `text` as an indented (four space) block, one line at a time, so that any
+    /// enclosing line prefix (e.g. a block quote) is still applied to each line.
+    fn write_indented_lines(&self, text: &str) -> crate::error::Result<()> {
+        for (i, line) in text.lines().enumerate() {
+            if i > 0 {
+                self.end_line()?;
+                self.start_line()?;
+            }
+            self.write(&format!("    {}", line))?;
+        }
+        Ok(())
+    }
+
     fn start_line(&self) -> crate::error::Result<()> {
         self.debug(DebugMark::SOL)?;
         if !self.line_prefix_stack.borrow().is_empty() {
@@ -606,9 +619,7 @@ impl<'a, W: Write> BlockVisitor for MarkdownWriter<'a, W> {
             | MarkdownFlavor::GitHub
             | MarkdownFlavor::Multi
             | MarkdownFlavor::PhpExtra => {
-                self.line_prefix_stack.borrow_mut().push("    ".to_string());
-                self.write(&format!("    {}\n", value))?;
-                let _ = self.line_prefix_stack.borrow_mut().pop();
+                self.write_indented_lines(value)?;
             }
             MarkdownFlavor::XWiki => {
                 self.write(&format!("{{{{{{\n{}\n}}}}}}", value))?;
@@ -627,9 +638,7 @@ impl<'a, W: Write> BlockVisitor for MarkdownWriter<'a, W> {
         self.write_label_before(label)?;
         match self.flavor {
             MarkdownFlavor::Strict => {
-                self.line_prefix_stack.borrow_mut().push("    ".to_string());
-                self.write(&format!("    {}", code))?;
-                let _ = self.line_prefix_stack.borrow_mut().pop();
+                self.write_indented_lines(code)?;
             }
             MarkdownFlavor::CommonMark | MarkdownFlavor::GitHub | MarkdownFlavor::Multi => {
                 if let Some(language) = language {
@@ -749,7 +758,7 @@ impl<'a, W: Write> TableVisitor for MarkdownWriter<'a, W> {
                             Alignment::Justified => "-----",
                             Alignment::Left => ":----",
                             Alignment::Right => "----:",
-                            Alignment::Centered => "--:--",
+                            Alignment::Centered => ":---:",
                         }
                         .to_string(),
                     );
@@ -869,7 +878,11 @@ impl<'a, W: Write> InlineVisitor for MarkdownWriter<'a, W> {
         self.write(&if self.flavor == MarkdownFlavor::XWiki {
             format!("image:{}", value.inner())
         } else {
-            format!("![]({})", value.inner())
+            format!(
+                "![{}]({})",
+                value.alt_text().as_deref().unwrap_or_default(),
+                value.inner()
+            )
         })
     }
 
@@ -900,7 +913,7 @@ impl<'a, W: Write> InlineVisitor for MarkdownWriter<'a, W> {
                 Character::Hyphen => "-".to_string(),
                 Character::EmDash => "---".to_string(),
                 Character::EnDash => "--".to_string(),
-                Character::Emoji(name) => format!(":{}:", name.inner()),
+                Character::Emoji(name) => name.inner().to_string(),
                 Character::Other(c) => c.to_string(),
             }
         )?;

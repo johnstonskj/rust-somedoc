@@ -64,10 +64,7 @@ foo:bar foo:baz 12.
 ```
 
     @prefix foo: <...>
-     foo:bar foo:baz 12.
-     
-     
-
+    foo:bar foo:baz 12.
 "###,
     );
 }
@@ -379,7 +376,114 @@ fn test_complex_paragraph() {
         common::parts::complex_paragraph,
         r###"
 This paragraph has [a link](https://example.org/), some math:&nbsp;, a line break,  
-an image:&nbsp;![](https://example.org/favicon.png)&nbsp;---&nbsp; all together!
+an image:&nbsp;![logo](https://example.org/favicon.png)&nbsp;---&nbsp; all together!
+"###,
+    );
+}
+
+#[test]
+fn test_document_with_metadata() {
+    assert_markdown_eq(
+        common::parts::document_with_metadata,
+        r###"[_metadata_:title]:- "Test Document"
+[_metadata_:author]:- "Simon"
+[_metadata_:author]:- "Jane(jane@example.org) - Example Inc"
+[_metadata_:copyright]:- "2020 Example Inc. - All rights reserved."
+[_metadata_:date]:- "2020-11-08"
+[_metadata_:keywords]:- "[one, two]"
+[_metadata_:revision]:- "1.0"
+[_metadata_:status]:- "draft"
+[_metadata_:subject]:- "testing"
+
+
+Some content.
+"###,
+    );
+}
+
+#[test]
+fn test_comment_and_thematic_break() {
+    assert_markdown_eq(
+        common::parts::comment_and_thematic_break,
+        r###"
+[//]: # "a comment"
+
+
+before
+
+-----
+
+after
+"###,
+    );
+}
+
+#[test]
+fn test_simple_table() {
+    assert_markdown_eq(
+        common::parts::simple_table,
+        r###"
+|One|Two|
+|:----|:----|
+|1|2|
+|3|**4**|
+
+"###,
+    );
+}
+
+#[test]
+fn test_table_with_empty_cells() {
+    assert_markdown_eq(
+        common::parts::table_with_empty_cells,
+        r###"
+|One|Two|
+|:----|:----|
+|1|&nbsp;|
+||4|
+
+"###,
+    );
+}
+
+#[test]
+fn test_inline_images() {
+    assert_markdown_eq(
+        common::parts::inline_images,
+        r###"
+![](https://example.org/a.png)
+
+![alt text](https://example.org/b.png)
+"###,
+    );
+}
+
+#[test]
+fn test_inline_math() {
+    assert_markdown_eq(
+        common::parts::inline_math,
+        r###"
+Inline  math.
+"###,
+    );
+}
+
+#[test]
+fn test_characters() {
+    assert_markdown_eq(
+        common::parts::characters,
+        r###"
+a b&nbsp;c-d--e---f:smile:§
+"###,
+    );
+}
+
+#[test]
+fn test_labeled_paragraph() {
+    assert_markdown_eq(
+        common::parts::labeled_paragraph,
+        r###"
+A labeled paragraph.
 "###,
     );
 }

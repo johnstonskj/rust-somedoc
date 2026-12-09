@@ -1,9 +1,11 @@
 use somedoc::model::block::label::AutoLabel;
 use somedoc::model::block::{
-    Alignment, DefinitionList, FrontMatter, HasAlignment, HasBlockContent, HasCaption, HasLabel,
-    Heading, ImageBlock, Item, Label, List, MathBlock, Paragraph, Quote,
+    Alignment, Cell, CodeBlock, Column, DefinitionList, Formatted, FrontMatter, HasAlignment,
+    HasBlockContent, HasCaption, HasLabel, Heading, ImageBlock, Item, Label, List, MathBlock,
+    Paragraph, Quote, Row, Table,
 };
-use somedoc::model::inline::Character;
+use somedoc::model::document::Metadata;
+use somedoc::model::inline::{Character, Emoji};
 use somedoc::model::inline::{HasInlineContent, HyperLink, Image, Math, Span, SpanStyle};
 use somedoc::model::Document;
 use std::str::FromStr;
@@ -361,6 +363,130 @@ pub fn complex_paragraph() -> Document {
                 .add_character(Character::EmDash)
                 .add_non_breaking_space()
                 .add_text_str(" all together!")
+                .clone(),
+        )
+        .clone()
+}
+
+pub fn document_with_metadata() -> Document {
+    Document::default()
+        .set_title("Test Document")
+        .add_author_str("Simon", None, None)
+        .add_author_str("Jane", Some("jane@example.org"), Some("Example Inc"))
+        .add_copyright_str(2020, Some("Example Inc"), Some("All rights reserved"))
+        .set_date("2020-11-08")
+        .add_keywords_str(&["one", "two"])
+        .add_metadata(Metadata::Revision("1.0".to_string()))
+        .add_metadata(Metadata::Status("draft".to_string()))
+        .add_metadata_property_str("subject", "testing")
+        .add_paragraph(Paragraph::plain_str("Some content."))
+        .clone()
+}
+
+pub fn comment_and_thematic_break() -> Document {
+    Document::default()
+        .add_comment_str("a comment")
+        .add_paragraph(Paragraph::plain_str("before"))
+        .add_thematic_break()
+        .add_paragraph(Paragraph::plain_str("after"))
+        .clone()
+}
+
+pub fn code_blocks() -> Document {
+    Document::default()
+        .add_code_block(CodeBlock::from("let x = 1;"))
+        .add_code_block(CodeBlock::with_language("fn main() {}", "rust"))
+        .add_code_block(
+            CodeBlock::with_language("SELECT * FROM t;", "sql")
+                .set_caption("A query".into())
+                .set_label(Label::from_str("lst:query").unwrap())
+                .clone(),
+        )
+        .add_formatted(Formatted::from("  pre\n    formatted"))
+        .clone()
+}
+
+pub fn simple_table() -> Document {
+    let mut table = Table::new(&[Column::from("One"), Column::from("Two")]);
+    table.add_row(Row::new(&[Cell::plain_str("1"), Cell::plain_str("2")]));
+    table.add_row(Row::new(&[Cell::plain_str("3"), Cell::bold_str("4")]));
+    Document::default().add_table(table).clone()
+}
+
+pub fn table_with_alignment_and_caption() -> Document {
+    let mut table = Table::new(&[
+        Column::with_alignment("Left", Alignment::Left),
+        Column::with_alignment("Right", Alignment::Right),
+        Column::with_alignment("Centered", Alignment::Centered),
+        Column::with_alignment("Justified", Alignment::Justified),
+    ]);
+    table.add_row(Row::new(&[
+        Cell::plain_str("a"),
+        Cell::plain_str("b"),
+        Cell::plain_str("c"),
+        Cell::plain_str("d"),
+    ]));
+    table.set_caption("An Example Table".into());
+    table.set_label(Label::from_str("tbl:example").unwrap());
+    Document::default().add_table(table).clone()
+}
+
+pub fn table_with_empty_cells() -> Document {
+    let mut table = Table::new(&[Column::from("One"), Column::from("Two")]);
+    table.add_row(Row::new(&[Cell::plain_str("1"), Cell::empty()]));
+    table.add_row(Row::new(&[Cell::skip(), Cell::plain_str("4")]));
+    Document::default().add_table(table).clone()
+}
+
+pub fn inline_images() -> Document {
+    Document::default()
+        .add_paragraph(Paragraph::image(Image::new("https://example.org/a.png")))
+        .add_paragraph(Paragraph::image(Image::with_alt_text(
+            "https://example.org/b.png",
+            "alt text",
+        )))
+        .clone()
+}
+
+pub fn inline_math() -> Document {
+    Document::default()
+        .add_paragraph(
+            Paragraph::default()
+                .add_text_str("Inline ")
+                .add_math(Math::from_str("e=mc^2").unwrap())
+                .add_text_str(" math.")
+                .clone(),
+        )
+        .clone()
+}
+
+pub fn characters() -> Document {
+    Document::default()
+        .add_paragraph(
+            Paragraph::default()
+                .add_text_str("a")
+                .add_character(Character::Space)
+                .add_text_str("b")
+                .add_character(Character::NonBreakSpace)
+                .add_text_str("c")
+                .add_character(Character::Hyphen)
+                .add_text_str("d")
+                .add_character(Character::EnDash)
+                .add_text_str("e")
+                .add_character(Character::EmDash)
+                .add_text_str("f")
+                .add_character(Character::Emoji(Emoji::from_str("smile").unwrap()))
+                .add_character(Character::Other('§'))
+                .clone(),
+        )
+        .clone()
+}
+
+pub fn labeled_paragraph() -> Document {
+    Document::default()
+        .add_paragraph(
+            Paragraph::plain_str("A labeled paragraph.")
+                .set_label(Label::from_str("para-1").unwrap())
                 .clone(),
         )
         .clone()

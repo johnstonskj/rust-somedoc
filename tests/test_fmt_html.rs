@@ -59,7 +59,7 @@ fn test_skos() {
       <thead>
         <tr><th>Label text</th><th>Language</th></tr>
       </thead>
-      </tbody>
+      <tbody>
         <tr><td>Clothing shapes, patterns, and details</td><td><strong>en</strong></td></tr>
       </tbody>
     </table>
@@ -453,7 +453,185 @@ fn test_complex_paragraph() {
         common::parts::complex_paragraph,
         r###"<body>
     <p>This paragraph has <a href="https://example.org/">a link</a>, some math:&nbsp;\( x=2+2^2 \), a line break,<br/>
-an image:&nbsp;<img src="https://example.org/favicon.png"/>&nbsp;&mdash;&nbsp; all together!</p>
+an image:&nbsp;<img src="https://example.org/favicon.png" alt="logo"/>&nbsp;&mdash;&nbsp; all together!</p>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_document_with_metadata() {
+    assert_html_eq(
+        common::parts::document_with_metadata,
+        r###"<html>
+  <head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.5.0/styles/default.min.css"></link>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.5.0/highlight.min.js"></script>
+    <title>Test Document</title>
+    <meta name="author" content="Simon">
+    <meta name="author" content="Jane <jane@example.org> - Example Inc">
+    <meta name="copyright" content="2020 Example Inc (All rights reserved)">
+    <meta name="date" content="2020-11-08">
+    <meta name="keywords" content="one, two">
+    <meta name="revision" content="1.0">
+    <meta name="status" content="draft">
+    <meta name="subject" content="testing">
+  </head>
+  <body>
+    <p>Some content.</p>
+  </body>
+</html>"###,
+        true,
+    );
+}
+
+#[test]
+fn test_comment_and_thematic_break() {
+    assert_html_eq(
+        common::parts::comment_and_thematic_break,
+        r###"<body>
+<!-- a comment -->
+    <p>before</p>
+    <hr/>
+    <p>after</p>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_code_blocks() {
+    assert_html_eq(
+        common::parts::code_blocks,
+        r###"<body>
+    <pre>
+      <code>let x = 1;
+      </code>
+    </pre>
+    <pre>
+      <code class="rust">fn main() {}
+      </code>
+    </pre>
+    <pre>
+      <code class="sql">SELECT * FROM t;
+      </code>
+    </pre>
+    <pre>  pre
+    formatted
+    </pre>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_simple_table() {
+    assert_html_eq(
+        common::parts::simple_table,
+        r###"<body>
+    <table>
+      <thead>
+        <tr><th>One</th><th>Two</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>2</td></tr>
+        <tr><td>3</td><td><strong>4</strong></td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_table_with_alignment_and_caption() {
+    assert_html_eq(
+        common::parts::table_with_alignment_and_caption,
+        r###"<body>
+    <table id="tbl:example">
+      <caption>An Example Table</caption>
+      <thead>
+        <tr><th>Left</th><th>Right</th><th>Centered</th><th>Justified</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>a</td><td>b</td><td>c</td><td>d</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_table_with_empty_cells() {
+    assert_html_eq(
+        common::parts::table_with_empty_cells,
+        r###"<body>
+    <table>
+      <thead>
+        <tr><th>One</th><th>Two</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>&nbsp;</td></tr>
+        <tr><td></td><td>4</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_inline_images() {
+    assert_html_eq(
+        common::parts::inline_images,
+        r###"<body>
+    <p><img src="https://example.org/a.png"/></p>
+    <p><img src="https://example.org/b.png" alt="alt text"/></p>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_inline_math() {
+    assert_html_eq(
+        common::parts::inline_math,
+        r###"<body>
+    <p>Inline \( e=mc^2 \) math.</p>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_characters() {
+    assert_html_eq(
+        common::parts::characters,
+        r###"<body>
+    <p>a&#32;b&nbsp;c&dash;d&ndash;e&mdash;f:smile:§</p>
+  </body>
+</html>"###,
+        false,
+    );
+}
+
+#[test]
+fn test_labeled_paragraph() {
+    assert_html_eq(
+        common::parts::labeled_paragraph,
+        r###"<body>
+    <p id="para-1">A labeled paragraph.</p>
   </body>
 </html>"###,
         false,
