@@ -398,3 +398,158 @@ This paragraph has [[a link>>https://example.org/]], some math:&nbsp;{{formula}}
 "###,
     );
 }
+
+#[test]
+fn test_document_with_metadata() {
+    assert_markdown_eq(
+        common::parts::document_with_metadata,
+        r###"{{comment}}
+title: Test Document
+author:
+- name: Simon
+author:
+- name: Jane
+- email: jane@example.org
+- organization: Example Inc
+copyright:
+- year: 2020
+- organization: Example Inc
+- comment: All rights reserved
+date: 2020-11-08
+keywords: [one, two]
+revision: 1.0
+status: draft
+subject: testing
+{{/comment}}
+
+
+Some content.
+"###,
+    );
+}
+
+#[test]
+fn test_comment_and_thematic_break() {
+    assert_markdown_eq(
+        common::parts::comment_and_thematic_break,
+        r###"
+{{comment}}
+a comment
+{{/comment}}
+
+
+before
+
+-----
+
+after
+"###,
+    );
+}
+
+#[test]
+fn test_code_blocks() {
+    assert_markdown_eq(
+        common::parts::code_blocks,
+        r###"
+{{code}}
+let x = 1;
+{{/code}}
+
+{{code language="rust"}}
+fn main() {}
+{{/code}}
+
+{{id name="lst:query" /}}
+{{code language="sql"}}
+SELECT * FROM t;
+{{/code}}
+
+{{{
+  pre
+    formatted
+}}}
+"###,
+    );
+}
+
+#[test]
+fn test_simple_table() {
+    assert_markdown_eq(
+        common::parts::simple_table,
+        r###"
+|=One|=Two
+|1|2
+|3|**4**
+
+"###,
+    );
+}
+
+#[test]
+fn test_table_with_alignment_and_caption() {
+    assert_markdown_eq(
+        common::parts::table_with_alignment_and_caption,
+        r###"
+{{id name="tbl:example" /}}
+|=Left|=Right|=Centered|=Justified
+|a|b|c|d
+
+"###,
+    );
+}
+
+#[test]
+fn test_table_with_empty_cells() {
+    assert_markdown_eq(
+        common::parts::table_with_empty_cells,
+        r###"
+|=One|=Two
+|1|&nbsp;
+||4
+
+"###,
+    );
+}
+
+#[test]
+fn test_inline_images() {
+    assert_markdown_eq(
+        common::parts::inline_images,
+        r###"
+image:https://example.org/a.png
+
+image:https://example.org/b.png
+"###,
+    );
+}
+
+#[test]
+fn test_inline_math() {
+    assert_markdown_eq(
+        common::parts::inline_math,
+        r###"
+Inline {{formula}}e=mc^2{{/formula}} math.
+"###,
+    );
+}
+
+#[test]
+fn test_characters() {
+    assert_markdown_eq(
+        common::parts::characters,
+        r###"
+a b&nbsp;c-d--e---f:smile:§
+"###,
+    );
+}
+
+#[test]
+fn test_labeled_paragraph() {
+    assert_markdown_eq(
+        common::parts::labeled_paragraph,
+        r###"
+A labeled paragraph.
+"###,
+    );
+}

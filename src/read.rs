@@ -4,7 +4,21 @@ integration.
 
 # Example
 
-TBD
+```rust
+use somedoc::model::block::HasBlockContent;
+use somedoc::model::{Document, HasInnerContent};
+use somedoc::read::from_str;
+use somedoc::write::{write_document_to_string, OutputFormat};
+
+let mut document = Document::default();
+let _ = document.set_title("Example").add_thematic_break();
+
+let json = write_document_to_string(&document, OutputFormat::Json).unwrap();
+let document = from_str(&json).unwrap();
+
+assert!(document.has_metadata());
+assert_eq!(document.inner().len(), 1);
+```
 
 */
 

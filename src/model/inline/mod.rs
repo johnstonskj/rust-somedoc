@@ -290,7 +290,7 @@ pub trait HasInlineContent: Default + HasInnerContent<InlineContent> {
     /// any style information and non-text instances such as images or links.
     fn unformatted_string(&self) -> String {
         let mut s = String::new();
-        let _ = unformat(&mut s, self.inner());
+        unformat(&mut s, self.inner());
         s
     }
 }
@@ -299,7 +299,7 @@ pub trait HasInlineContent: Default + HasInnerContent<InlineContent> {
 // Private Functions
 // ------------------------------------------------------------------------------------------------
 
-fn unformat(s: &mut String, content: &[InlineContent]) -> String {
+fn unformat(s: &mut String, content: &[InlineContent]) {
     for item in content {
         match item {
             // TODO: all local refs need alt text.
@@ -314,14 +314,10 @@ fn unformat(s: &mut String, content: &[InlineContent]) -> String {
                 Character::Other(c) => s.push(*c),
             },
             InlineContent::LineBreak => s.push('\n'),
-            InlineContent::Span(value) => {
-                let s2 = unformat(s, value.inner());
-                s.push_str(&s2)
-            }
+            InlineContent::Span(value) => unformat(s, value.inner()),
             _ => {}
         }
     }
-    s.clone()
 }
 
 // ------------------------------------------------------------------------------------------------

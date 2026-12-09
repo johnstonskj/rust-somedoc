@@ -556,3 +556,226 @@ fn test_hyper_links() {
         None,
     );
 }
+
+#[test]
+fn test_complex_paragraph() {
+    assert_latex_eq(
+        common::parts::complex_paragraph,
+        r###"\begin{document}
+
+  \maketitle
+
+  This paragraph has \href{https://example.org/}{a link}, some math:~\(x=2+2^2\), a line break,\newline an image:~\includegraphics{https://example.org/favicon.png}~---~ all together!
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_document_with_metadata() {
+    assert_latex_eq(
+        common::parts::document_with_metadata,
+        r###"\title{Test Document}
+\author{Simon \and Jane \\ jane@example.org \\ Example Inc}
+\date{2020-11-08}
+
+\begin{document}
+
+  \maketitle
+
+  Some content.
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_comment_and_thematic_break() {
+    assert_latex_eq(
+        common::parts::comment_and_thematic_break,
+        r###"\begin{document}
+
+  \maketitle
+
+  %% a comment
+
+  before
+
+  \thematicbreak
+
+  after
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_code_blocks() {
+    assert_latex_eq(
+        common::parts::code_blocks,
+        r###"\begin{document}
+
+  \maketitle
+
+  \begin{lstlisting}
+let x = 1;
+  \end{lstlisting}
+
+  \begin{lstlisting}[language=rust]
+fn main() {}
+  \end{lstlisting}
+
+  \begin{lstlisting}[language=sql, caption=A query, label=lst:query]
+SELECT * FROM t;
+  \end{lstlisting}
+
+  \begin{verbatim}
+  pre
+    formatted
+  \end{verbatim}
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_simple_table() {
+    assert_latex_eq(
+        common::parts::simple_table,
+        r###"\begin{document}
+
+  \maketitle
+
+  \begin{table}[h!bt]
+    \centering
+    \begin{tabular}{| l | l |}
+      \hline
+      One & Two \\
+      \hline\hline
+      1 & 2 \\
+      3 & \textbf{4} \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_table_with_alignment_and_caption() {
+    assert_latex_eq(
+        common::parts::table_with_alignment_and_caption,
+        r###"\begin{document}
+
+  \maketitle
+
+  \begin{table}[h!bt]
+    \centering
+    \begin{tabular}{| l | r | c | l |}
+      \hline
+      Left & Right & Centered & Justified \\
+      \hline\hline
+      a & b & c & d \\
+      \hline
+    \end{tabular}
+    \caption{An Example Table}
+    \label{tbl:example}
+  \end{table}
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_table_with_empty_cells() {
+    assert_latex_eq(
+        common::parts::table_with_empty_cells,
+        r###"\begin{document}
+
+  \maketitle
+
+  \begin{table}[h!bt]
+    \centering
+    \begin{tabular}{| l | l |}
+      \hline
+      One & Two \\
+      \hline\hline
+      1 & ~ \\
+       & 4 \\
+      \hline
+    \end{tabular}
+  \end{table}
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_inline_images() {
+    assert_latex_eq(
+        common::parts::inline_images,
+        r###"\begin{document}
+
+  \maketitle
+
+  \includegraphics{https://example.org/a.png}
+
+  \includegraphics{https://example.org/b.png}
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_inline_math() {
+    assert_latex_eq(
+        common::parts::inline_math,
+        r###"\begin{document}
+
+  \maketitle
+
+  Inline \(e=mc^2\) math.
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_characters() {
+    assert_latex_eq(
+        common::parts::characters,
+        r###"\begin{document}
+
+  \maketitle
+
+  a b~c-d--e---f\texttt{:smile:}§
+
+\end{document}"###,
+        None,
+    );
+}
+
+#[test]
+fn test_labeled_paragraph() {
+    assert_latex_eq(
+        common::parts::labeled_paragraph,
+        r###"\begin{document}
+
+  \maketitle
+
+  \label{para-1}A labeled paragraph.
+
+\end{document}"###,
+        None,
+    );
+}
