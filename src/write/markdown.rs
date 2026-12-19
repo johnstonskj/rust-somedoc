@@ -648,11 +648,13 @@ impl<'a, W: Write> BlockVisitor for MarkdownWriter<'a, W> {
                 }
             }
             MarkdownFlavor::PhpExtra => {
-                if let Some(language) = language {
-                    self.write(&format!("``` .{}\n{}\n```", language, code))?;
-                } else {
-                    self.write(&format!("```\n{}\n```", code))?;
-                }
+                let attributes = match (label, language) {
+                    (Some(label), Some(language)) => format!(" {{#{} .{}}}", label, language),
+                    (Some(label), None) => format!(" {{#{}}}", label),
+                    (None, Some(language)) => format!(" .{}", language),
+                    (None, None) => String::new(),
+                };
+                self.write(&format!("```{}\n{}\n```", attributes, code))?;
             }
             MarkdownFlavor::XWiki => {
                 if let Some(language) = language {
@@ -665,7 +667,7 @@ impl<'a, W: Write> BlockVisitor for MarkdownWriter<'a, W> {
                 }
             }
         }
-        self.write_label_after(label)
+        Ok(())
     }
 
     fn start_quote(&self, label: &Option<Label>) -> crate::error::Result<()> {
@@ -821,10 +823,9 @@ impl<'a, W: Write> TableVisitor for MarkdownWriter<'a, W> {
     fn end_table(
         &self,
         _caption: &Option<Caption>,
-        label: &Option<Label>,
+        _label: &Option<Label>,
     ) -> crate::error::Result<()> {
-        self.write_label_after(label)?;
-
+        // PHP Markdown Extra does not support attributes on tables.
         if self.flavor == MarkdownFlavor::CommonMark {
             self.write("</table>")?;
         }
