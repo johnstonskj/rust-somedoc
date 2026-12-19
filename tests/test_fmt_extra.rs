@@ -1,3 +1,4 @@
+use somedoc::model::block::{CodeBlock, HasBlockContent, HasLabel};
 use somedoc::model::Document;
 use somedoc::write::markdown::MarkdownFlavor;
 
@@ -419,6 +420,45 @@ after
 }
 
 #[test]
+fn test_code_blocks() {
+    assert_markdown_eq(
+        common::parts::code_blocks,
+        r###"
+```
+let x = 1;
+```
+
+``` .rust
+fn main() {}
+```
+
+``` {#lst:query .sql}
+SELECT * FROM t;
+```
+
+      pre
+        formatted
+"###,
+    );
+    assert_markdown_eq(
+        || {
+            Document::default()
+                .add_code_block(
+                    CodeBlock::from("plain code")
+                        .set_label("lst:plain".parse().unwrap())
+                        .clone(),
+                )
+                .clone()
+        },
+        r###"
+``` {#lst:plain}
+plain code
+```
+"###,
+    );
+}
+
+#[test]
 fn test_simple_table() {
     assert_markdown_eq(
         common::parts::simple_table,
@@ -427,6 +467,19 @@ fn test_simple_table() {
 |:----|:----|
 |1|2|
 |3|**4**|
+
+"###,
+    );
+}
+
+#[test]
+fn test_table_with_alignment_and_caption() {
+    assert_markdown_eq(
+        common::parts::table_with_alignment_and_caption,
+        r###"
+|Left|Right|Centered|Justified|
+|:----|----:|:---:|-----|
+|a|b|c|d|
 
 "###,
     );
